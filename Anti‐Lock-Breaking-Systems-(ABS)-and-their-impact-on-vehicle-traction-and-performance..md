@@ -7,19 +7,27 @@ Luckily due to the invention of the anti-lock braking system (ABS), this scenari
 Short History
 	Bosch began their production of the first electronic four wheel ABS braking system after seeing the demand of superior braking systems due to increase in engine efficiency and power allowing vehicles to operate at a faster speed. They worked together with various manufacturers of the auto industry and debuted this system in the Mercedes S Class W116 in 1978. This technology became so impactful that a bill was passed, FMVSS No. 126 (2007), that required ESC (ABS Hardware) on all new U.S. light vehicles by Sept. 1, 2011 [1]. 
 
+<img width="365" height="255" alt="image" src="https://github.com/user-attachments/assets/30c7c170-0135-4a09-be70-8e16e1829df2" />
+
 Fig. 1 Bosch ABS hydraulic unit and electronic control unit, 1978. Source: Robert Bosch GmbH press archive, Media-ID #3263352 [2]. Alt: "Control device of the ABS antilock braking system, 1982," Media-ID #453657 [3].
 
 ## Part 1: The Physics
 Longitudinal slip λ, where v = vehicle speed, ω = wheel angular speed and R = effective tire radius. λ = 0 means free rolling; λ = 1 means a locked wheel [4]:
+<img width="427" height="152" alt="image" src="https://github.com/user-attachments/assets/48e47abf-956a-4f56-9f0d-808182c943e0" />
 
 Braking force, with F_z the normal load on the tire:
 
+<img width="289" height="86" alt="image" src="https://github.com/user-attachments/assets/1faf6b3d-5424-4da0-9409-4417df85f5be" />
+
+
+<img width="347" height="242" alt="image" src="https://github.com/user-attachments/assets/6562c2ec-e3e8-4bf9-b634-e2a981a96656" />
 
 Fig. 2. Friction coefficient vs. longitudinal wheel slip for three road surfaces (Burckhardt model); circles mark the peak friction point λ*.
 
 The friction curve peaks near λ ≈ 0.1–0.2 on dry asphalt, then falls toward the sliding value at lock [4], [5].
  Lateral (cornering) force is largest at zero slip and collapses as λ → 1, which is why a locked wheel cannot steer.
 The peak moves with the road surface, which is modeled by the Burckhardt equation [5]:
+<img width="620" height="92" alt="image" src="https://github.com/user-attachments/assets/7fefe660-9c3a-4e08-ab00-1de649dee221" />
 
 
 ## Part 2: The Hardware: Sensors, Controller, and Valves. 
@@ -27,12 +35,14 @@ Each of the wheels house a wheel speed sensor which can either be passive or act
 Next the electronic control unit called the ECU turns the sensor into a wheel speed. This estimates the vehicle speed, slip, runs the control logic and checks for faults. This process will be explained further in the control loop section.
 The last part is the hydraulic modulator which are the solenoids that have three states (build, hold, release) allowing the brakes to be applied and closed at a fast rate. 
 
+<img width="192" height="156" alt="image" src="https://github.com/user-attachments/assets/058a1f62-9818-4adb-8bb8-8335941188be" />
 
 Fig 3. ABS wheel-speed sensor and tone ring. Source: H. Haase, "ABS Sensor GM IMG 0557.JPG," Wikimedia Commons, 2014 [6]. Alt (clear tone-ring view): Danrok, "Suzuki GSX-S125 ABS.jpg," Wikimedia Commons, 2019 [7]. 
 
 ## Part 3: The feedback loop
 The loop starts with each of the sensors measuring the wheel's speed. Then the ECU estimates vehicle speed from the fastest wheel to the slowest. The ECU then computes slip and wheel deceleration. The values are compared with thresholds or a slip target, and the ECU picks a valve state. The modulator changes brake torque and the wheel responds. The sensors read again.
 
+<img width="622" height="233" alt="image" src="https://github.com/user-attachments/assets/54f3e6c3-2356-4ebb-b962-b8bc9c024ed8" />
 
 Fig. 4. Closed-loop block diagram of an anti-lock braking system. Adapted from [4], [5]
 
