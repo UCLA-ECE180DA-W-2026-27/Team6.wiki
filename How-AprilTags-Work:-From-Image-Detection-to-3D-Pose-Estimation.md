@@ -27,6 +27,10 @@ The first step in the detection process is to convert the image the camera sees 
 The algorithm proceeds to apply adaptive thresholding to distinguish light and dark reasons. This is the process of calculating thresholds based on local pixel intensities which allows the detector to operate more reliably under uneven lighting conditions [2].
 
 ## Quadrilateral Detection
+After the thresholding process, the algorithm proceeds to identify connected regions of light and dark pixels. Pixels belonigng to the same region are grouped together in a technique called connected-component labeling. From there, boundaries that are between neighboring light and dark regions are then extracted since they have the potential to be marker edges.
+
+## Perspective Correction
+We have to take into account the fact that AprilTags might be viewed from an angle, and its square shape can appear distored in a camera image. 
 
 # From 2D Image Coordinates to 3D Pose Estimation
 
