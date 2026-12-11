@@ -16,7 +16,9 @@ AprilTags are organized into various tag families, each of whcih defines a colle
 Different families of tags have trade-offs between the number of available markers, marker size, and detection reliability. The appropriate family truly just depends on the requirements of the application [4]. 
 
 ## Evolution of AprilTags
-Since their first introduction in 2011, AprilTags have undergone numerous improvements. Introduced in 2016, AprilTag 2 was introduced as a redesign of the detection algorithm to improve computational efficiency and detection reliability while simultaneosuly retaining the original encoding scheme [2]. Later on, AprilTag 3 introduced some more improvements in detection speed and more support for more flexible marker layouts, such as circular designs and makrers with empty regions inside their boundaries [3][4]. These developments have expanded the range of environments and applications in which AprilTags can be used. 
+Since their first introduction in 2011, AprilTags have undergone numerous improvements. Introduced in 2016, AprilTag 2 was introduced as a redesign of the detection algorithm to improve computational efficiency and detection reliability while simultaneosuly retaining the original encoding scheme [2]. 
+
+Later on, AprilTag 3 introduced some more improvements in detection speed and more support for more flexible marker layouts, such as circular designs and makrers with empty regions inside their boundaries [3][4]. These developments have expanded the range of environments and applications in which AprilTags can be used. 
 
 # AprilTag Detection: From Pixels to Marker Identification
 Before any type of 3D pose estimation, an AprilTag must first be located and indentified within a camera image. This is done through a series of image processing operations, starting with the raw camera image and resulting in the marker's identification number and corner coordinates. The exact implementation depends on the version of AprilTag, but the following stages describe the general detection process used in AprilTag 2 [2]. 
@@ -27,12 +29,104 @@ The first step in the detection process is to convert the image the camera sees 
 The algorithm proceeds to apply adaptive thresholding to distinguish light and dark reasons. This is the process of calculating thresholds based on local pixel intensities which allows the detector to operate more reliably under uneven lighting conditions [2].
 
 ## Quadrilateral Detection
-After the thresholding process, the algorithm proceeds to identify connected regions of light and dark pixels. Pixels belonigng to the same region are grouped together in a technique called connected-component labeling. From there, boundaries that are between neighboring light and dark regions are then extracted since they have the potential to be marker edges.
+After the thresholding process, the algorithm proceeds to identify connected regions of light and dark pixels. Pixels belonigng to the same region are grouped together in a technique called connected-component labeling. AprilTag 2 uses a union-find algorithm to efficiently identify these components [2]. 
+
+Boundaries separating neighboring light and dark components are then collected. The detector attempts to fit four straight lines to these boundaries, forming a quadrilateral, or four-sided polygon.
+
+Since AprilTags are square, their boundaries generally appear as quadrilaterals when viewed from different camera angles. Candidate shapes that fail the geometric constraints are rejected [2].
 
 ## Perspective Correction
-We have to take into account the fact that AprilTags might be viewed from an angle, and its square shape can appear distored in a camera image. 
+An AprilTag viewed from an angle may appear distorted, causing its square shape to resemble a trapezoid. To account for this, the detector estimates a homography, a projective transformation relating points on the original square marker to their locations in the camera image.
+
+The homography is represented by a 3×3 matrix, H, which maps points between the marker plane and the image plane:
+
+H\begin{bmatrix}x\y\1\end{bmatrix}
+$$
+
+Here, ((x,y)) represents a point on the marker plane, ((u,v)) is its corresponding image coordinate, and (s) is a scale factor.
+
+By accounting for perspective distortion, the detector can locate the expected positions of the marker's binary cells and sample their pixel intensities [1][2].
+
+# Binary Decoding and Identification 
+
+Once the binary pattern is extracted, the detector compares it against valid codes in the selected tag family. The algorithm considers the marker's possible rotations and uses Hamming distance to identify the closest valid code.
+
+If the observed pattern differs from a valid code by no more than the permitted number of bits, the marker is accepted and assigned an ID. Otherwise, the candidate is rejected [2].
+
+The final detection provides the marker's ID and four corner coordinates in pixels. These corner coordinates are essential for the next step: estimating the marker's 3D pose.
 
 # From 2D Image Coordinates to 3D Pose Estimation
+
+While AprilTag detection identifies a marker's location in an image, pose estimation determines its position and orientation relative to the camera.
+
+A six-degree-of-freedom pose consists of three translational components, representing movement along the X, Y, and Z axes, and three rotational components describing the object's orientation.
+
+## Camera Calibration 
+
+Before estimating a pose, the camera's internal properties must be known. These are represented by the camera intrinsic matrix:
+
+$$
+K =
+\begin{bmatrix}
+f_x & 0 & c_x\
+0 & f_y & c_y\
+0 & 0 & 1
+\end{bmatrix}
+$$
+
+Here, (f_x) and (f_y) are the focal lengths expressed in pixels, while (c_x) and (c_y) represent the camera's principal point, usually near the image center.
+
+These parameters can be determined through camera calibration, often using photographs of a checkerboard taken from different angles. Calibration also estimates lens distortion, which should be accounted for during pose estimation [5].
+
+## Connecting 2D and 3D Coordinates
+
+Suppose an AprilTag has a known side length (L). With the tag's center defined as the origin of its coordinate system, the four corners can be represented as:
+
+$$
+(-L/2,L/2,0),\quad (L/2,L/2,0)
+$$
+
+$$
+(L/2,-L/2,0),\quad (-L/2,-L/2,0)
+$$
+
+The Z-coordinate is zero because all four corners lie on the same flat plane.
+
+These known 3D coordinates correspond to the four pixel coordinates obtained during detection. Their relationship follows the perspective projection model:
+
+K\begin{bmatrix}R&t\end{bmatrix}
+\begin{bmatrix}X\Y\Z\1\end{bmatrix}
+$$
+
+Here, (R) is a 3×3 rotation matrix describing the marker's orientation, and (t) is a 3D translation vector describing its position relative to the camera. The equation omits lens distortion for simplicity [6].
+
+## Solving for the Pose
+
+With the known 3D corners, their corresponding 2D image coordinates, and the calibrated camera parameters, a Perspective-n-Point (PnP) solver can estimate the rotation and translation.
+
+OpenCV provides the solvePnP() function for this purpose. For square planar markers, the SOLVEPNP_IPPE_SQUARE method is specifically designed for estimating pose from four corresponding corners [6].
+
+For example, consider a front-facing AprilTag with a physical side length of 0.16 m. If its observed width is 160 pixels and the camera's focal length is 800 pixels, its approximate distance along the camera's optical axis can be estimated using:
+
+$$
+Z \approx \frac{f_xL}{w}
+=\frac{800(0.16)}{160}
+=0.80\text{ m}
+$$
+
+This simplified relationship assumes the marker faces the camera directly and ignores lens distortion. For tilted markers, the PnP solver uses the individual corner coordinates to estimate both position and orientation.
+
+The resulting transformation is expressed as:
+
+$$
+\mathbf{X}{camera}=R\mathbf{X}{tag}+t
+$$
+
+This transformation converts a point from the AprilTag's local coordinate system into the camera's coordinate system. It is useful for determining how far away the marker is and how it is rotated relative to the camera [6].
+
+# Practical Implementation Using Python and OpenCV
+
+
 
 # Applications of AprilTags
 
