@@ -1,24 +1,25 @@
 ## 1. Introduction and Historical Context
 
-Building computers has been a crucial part of the technological advancements in the 20th and 21st century. In that context, transistors have been the most important components driving the digital revolution and have scaled down uniformly over the first generations of computers improving both performance and efficiency. This trend is known as Moore’s Law, which states that the number of transistors roughly doubles every 2 years and has dictated the evolution of computers for decades [1]. (Figure 1)
+Building computers has been a crucial part of the technological advancements in the 20th and 21st century. In that context, transistors have been the most important components driving the digital revolution and have scaled down uniformly over the first generations of computers improving both performance and efficiency. This trend is known as Moore’s Law, which states that the number of transistors roughly doubles every 2 years and has dictated the evolution of computers for decades [1].
+
+Humanity has been able to shrink transistors so much that scaling plateaued within a single core as shown in Figure 1. This is caused by transistor threshold voltage scaling reaching its physical limit, causing leakage current and power density to increase to the point scaling down was no longer enough to achieve Moore’s Law's famous prediction. Thus, performance optimizations reached a barrier known as the Thermal Wall, where chip heat per area becomes a limiting factor for new computers.
 
 ![Microprocessor Transistor Counts and Performance Trends](./images_thermal_wall/transistor_count_plot.png)
 
 *Figure 1: Microprocessor Transistor Counts and Performance Trends (1970–2020) [1].*
 
-Humanity has been able to shrink transistors so much that scaling plateaued within a single core. Transistor threshold voltage scaling reached its physical limit, causing leakage current and power density to increase to the point scaling down was no longer enough to achieve Moore’s Law's famous prediction. Thus, performance optimizations reached a barrier known as the Thermal Wall, where chip heat per area becomes a limiting factor for new computers.
-
 This article examines the physics that cause the Thermal Wall and analyzes possible solutions such as new materials and a chiplet based architecture through the use of high speed Chip to Chip (C2C) interconnects in order to reduce heating while still scaling the total number of transistors.
 
 ## 2. Physics of the Thermal Wall
 
-The primary origin of the Thermal Wall stems from the breakdown of Dennard scaling in complementary metal-oxide-semiconductor (CMOS) transistors. Traditionally, shrinking transistor dimensions allowed supply voltage ($V_{dd}$) and threshold voltage ($V_{th}$) to scale down proportionally, keeping chip power density mostly constant. However, as gate lengths entered the nanoscale regime, $V_{th}$ hit a physical limit: reducing it further caused exponential increases in leakage currents even when transistors were idle. Therefore, power per unit area ($P/A$) surged, creating dense thermal hotspots across the silicon substrate [8]. (Figure 2)
+The primary origin of the Thermal Wall stems from the breakdown of Dennard scaling in complementary metal-oxide-semiconductor (CMOS) transistors. Traditionally, shrinking transistor dimensions allowed supply voltage and threshold voltage (the minimum voltage for a transistor to turn on) to scale down proportionally, keeping chip power density mostly constant. However, as gate lengths entered the nanoscale regime, the threshold voltage hit a physical limit: reducing it further caused exponential increases in leakage currents even when transistors were idle. Therefore, power per unit area surged as exemplified by Intel processors in Figure 2, creating dense thermal hotspots across the silicon substrate [8].
+
 
 ![Power Density Scaling Across Processor Generations](./images_thermal_wall/power_density.png)
 
 *Figure 2: Power density scaling across processor generations leading to the thermal wall [8].*
 
-The initial solution to the Thermal Wall was the creation of multi-die architectures where multiple dies were connected by on-chip interconnects. However, interconnects themselves have physical wiring limits due to resistance-capacitance ($RC$) delay. As conductor cross-sections shrink, wire resistance increases quadratically while tight pitch spacing amplifies parasitic capacitance. Consequently, latency scales unfavorably, forcing processors to consume substantial dynamic power ($P=fCV^{2}$) driving signal lines.
+The initial solution to the Thermal Wall was the creation of multi-die architectures where multiple dies were connected by on-chip interconnects. However, interconnects themselves have physical wiring limits due to resistance-capacitance ($RC$) delay. As conductor cross-sections shrink, wire resistance increases quadratically while tight pitch spacing amplifies unintended wire-to-wire capacitance. Consequently, latency scales unfavorably, forcing processors to consume substantial dynamic power ($P=fCV^{2}$) driving signal lines.
 
 Concurrently, narrowing wire geometry aggravates Joule heating within metal layers. Elevated current densities generate internal heat that cannot easily escape through neighboring low-conductivity dielectrics, trapping thermal energy generated by both the underlying CMOS transistors and the metal stack. Under high thermal stress, momentum transfer from moving electrons induces electromigration, causing void formation and structural wire failure.
 
@@ -26,11 +27,10 @@ This interplay triggers a destructive electrical-thermal feedback loop. Elevated
 
 ## 3. Material Science Solutions
 
-Initially, the semiconductor industry replaced traditional Aluminum (Al) interconnects with Copper (Cu) using dual-damascene processing. Copper has lower bulk resistivity and superior electromigration resistance, which temporarily relieves interconnect delay and thermal limits [3].
+Initially, the semiconductor industry replaced traditional Aluminum (Al) interconnects with Copper (Cu) using dual-damascene processing, a semiconductor manufacturing technique used to build microscopic copper wires inside a chip by carving wire channels first, filling them with metal, and polishing the surface flat. Copper has lower bulk resistivity and superior electromigration resistance, which temporarily relieves interconnect delay and thermal limits [3].
 
-At sub-15nm nodes, severe electron scattering increases copper’s effective resistivity. Consequently, researchers are adopting alternative metals such as Ruthenium (Ru), alongside 2D materials like graphene, which exhibit shorter electron mean free paths and superior high-density performance. However, more profound computer architecture changes have proved to be necessary on top of simply improving material properties [4]. (Figure 3)
-
-![Sheet Resistance vs. Thickness for Alternative Metal Interconnect Materials](./images_thermal_wall/materials_resistance.jpg)
+At sub-20nm nodes, severe electron scattering increases copper’s effective resistivity. Figure 3 shows a comparison of resistance between different materials, clearly, showing that while copper performed well up to 20nm, its performance significantly worsens in comparison to other materials in smaller thicknesses. Consequently, researchers are adopting alternative metals such as Ruthenium (Ru), alongside 2D materials like graphene, which exhibit superior high-density performance. However, more profound computer architecture changes have proved to be necessary on top of simply improving material properties [4].
+![Sheet Resistance vs. Thickness for Alternative Metal Interconnect Materials][image3]
 
 *Figure 3: Sheet Resistance vs. Thickness for Alternative Metal Interconnect Materials [4].*
 
@@ -38,7 +38,7 @@ At sub-15nm nodes, severe electron scattering increases copper’s effective res
 
 As two-dimensional (2D) System-on-Chip (SoC) scaling encounters physical boundaries, microarchitectures are shifting toward 2.5D silicon interposers and localized embedded silicon bridges. By partitioning large dies into smaller, specialized chiplets, modern multi-chip modules enable high-density Die-to-Die (D2D) and Chip-to-Chip (C2C) communication across silicon substrates. This architecture change allows higher wiring density, lower signal latency, and better power efficiency compared to traditional off-chip board routing [5]. Therefore, this new structure enables flexible system integration, continuing compute scaling.
 
-In addition, engineers are also exploring 3D Integrated Circuit (3D-IC) architectures, which stack silicon dies vertically using Through-Silicon Vias (TSVs) and direct copper-to-copper hybrid bonding. This drastically shortens physical distances between memory and logic blocks, minimizing resistance-capacitance ($RC$) latency and lowering dynamic power dissipation. However, vertical die stacking introduces severe thermal trapping challenges by sandwiching active silicon hot spots between insulating dielectric layers. Heat generated in lower active layers cannot easily dissipate to package heat spreaders, raising localized thermal resistance and increasing susceptibility to thermal degradation. (Figure 4)
+In addition, engineers are also exploring 3D Integrated Circuit (3D-IC) architectures, which stack silicon dies vertically using Through-Silicon Vias (TSVs) and direct copper-to-copper hybrid bonding. This drastically shortens physical distances between memory and logic blocks, minimizing resistance-capacitance ($RC$) latency and lowering dynamic power dissipation. However, vertical die stacking introduces severe thermal trapping challenges by sandwiching active silicon hot spots between insulating dielectric layers. Heat generated in lower active layers cannot easily dissipate to package heat spreaders, raising localized thermal resistance and increasing susceptibility to thermal degradation. Figure 4 shows a simplified comparison between all architectures discussed in this section.
 
 ![Structural Comparison of 2D, 2.5D, and 3D Integrated Circuit Packaging](./images_thermal_wall/asic_structure.png)
 
@@ -48,7 +48,7 @@ In addition, engineers are also exploring 3D Integrated Circuit (3D-IC) architec
 
 High heat density in silicon chips requires better passive cooling. Modern designs use high-conductivity Thermal Interface Materials (TIMs), such as synthetic diamond or liquid metal, to minimize thermal resistance. Furthermore, the heat is conducted away from core hotspots by Integrated Heat Spreaders (IHS) stabilizing operating temperatures across the package [6].
 
-To handle higher power loads, active cooling systems like Direct-to-Chip (D2C) liquid plates and microfluidic channels etched directly into the silicon die carry heat away near active junctions. Concurrently, Backside Power Delivery Networks (BS-PDN) relocate the power grid to the reverse side of the silicon die. Routing power through the substrate decouples power delivery from top-level signal wiring, reducing $IR$ voltage drop and minimizing thermal cross-talk. (Figure 5)
+To handle higher power loads, active cooling systems like Direct-to-Chip (D2C) liquid plates and microfluidic channels etched directly into the silicon die carry heat away from active junctions as shown in Figure 5. Concurrently, Backside Power Delivery Networks (BS-PDN) relocate the power grid to the reverse side of the silicon die. Routing power through the substrate decouples power delivery from top-level signal wiring, reducing voltage drops and minimizing thermal cross-talk.
 
 ![Direct-to-Chip Cooling Architecture and Components](./images_thermal_wall/cooling.png)
 
@@ -58,7 +58,7 @@ To handle higher power loads, active cooling systems like Direct-to-Chip (D2C) l
 
 The evolution of semiconductor design shows that scaling compute performance is no longer driven purely by transistor scaling following Moore’s Law, but by resolving physical bottlenecks with new materials and a core architecture change into a chiplet-based design. Traditional designs hit the Thermal Wall due to the physical limits of shrinking CMOS transistors, which significantly increases processor power density. The solution to that is to create chips with multiple dies that communicate with each other through interconnects, allowing total compute and transistor count to keep improving. In order to provide those improvements, chiplet based designs need to solve new challenges as shrinking wires suffer from severe $RC$ delay, electron scattering, and Joule heating, while vertically stacked chiplets face thermal trapping. Overcoming these bottlenecks requires replacing copper with new materials like Ruthenium and graphene and low-$k$ dielectrics at the wire level, while leveraging 2.5D interposers, 3D hybrid bonding, Backside Power Delivery Networks, and active cooling at the package level.
 
-In the future, sustaining performance gains for AI and high-performance computing will depend on improvements in many different areas and technologies. The demand for compute is forcing a fundamental paradigm shift where the surrounding infrastructure discussed in this article is just as critical as the silicon itself. For example, replacing copper with low-scattering metals like Ruthenium, adopting 2.5D/3D chiplet packaging with standardized interfaces like UCIe, and integrating Backside Power Delivery Networks alongside liquid cooling directly overcome $RC$ latency, voltage drop, and localized heat trapping to unlock higher bandwidth and sustained clock speeds. Rather than relying on a single shrinking transistor to carry the load, next-generation systems will succeed through holistic co-design, treating power, cooling, and communication as primary drivers of performance.
+In the future, sustaining performance gains for AI and high-performance computing will depend on improvements in many different areas and technologies. The demand for compute is forcing a fundamental paradigm shift where the surrounding infrastructure discussed in this article is just as critical as the silicon itself. Rather than relying on simply shrinking transistors, next-generation systems will succeed through holistic co-design, treating power, cooling, and communication as primary drivers of performance. 
 
 ## 7. References
 
@@ -76,7 +76,7 @@ In the future, sustaining performance gains for AI and high-performance computin
 
 [7] Copparihollmann, "Integrated Circuits Structure," Wikimedia Commons, 2020. [Online]. Available: <https://commons.wikimedia.org/wiki/File:Integrated_Circuits_Structure.png>
 
-[8] S. M. I. L. S. D. Analysis, "Dynamic Power Dissipation Analysis in CMOS VLSI Circuit Design with Scaling Down in Technology," ResearchGate, 2020. [Online]. Available: <https://www.researchgate.net/publication/344750697_Dynamic_Power_Dissipation_Analysis_in_CMOS_VLSI_Circuit_Design_with_Scaling_Down_in_Technology>
+[8] M. Kumar, "Dynamic Power Dissipation Analysis in CMOS VLSI Circuit Design with Scaling Down in Technology," Journal of Active and Passive Electronic Devices, vol. 12, no. 1–2, pp. 55–61, 2017.
 
 [9] Park Place Technologies, "Direct-to-Chip Cooling: How It Works & Effectiveness," 2023. [Online]. Available: <https://www.parkplacetechnologies.com/blog/direct-to-chip-cooling-how-it-works-effectiveness/>
 
