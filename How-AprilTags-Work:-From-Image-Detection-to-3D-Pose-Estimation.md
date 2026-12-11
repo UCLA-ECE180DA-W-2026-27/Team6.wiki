@@ -124,14 +124,138 @@ $$
 
 This transformation converts a point from the AprilTag's local coordinate system into the camera's coordinate system. It is useful for determining how far away the marker is and how it is rotated relative to the camera [6].
 
+
 # Practical Implementation Using Python and OpenCV
 
+AprilTag detection and pose estimation can be implemented using Python and OpenCV. The following example uses OpenCV's AprilTag-compatible marker dictionary, a webcam, and a calibrated camera to detect tags and estimate their 3D poses [6][7].
 
+First, install the required Python libraries:
+
+```bash
+pip install opencv-contrib-python numpy
+```
+
+Download a `tag36h11` marker from the official AprilTag image repository, print it, and measure its physical side length [4].
+
+Before running the program, calibrate the webcam using OpenCV's checkerboard calibration method [5]. Save the resulting camera matrix and distortion coefficients in a file named `camera_calibration.npz`, using the keys `K` and `dist`.
+
+```python
+import cv2
+import numpy as np
+
+# Load previously calibrated camera parameters
+calib = np.load("camera_calibration.npz")
+K = calib["K"]
+dist = calib["dist"]
+
+# Physical tag side length in meters
+L = 0.16
+h = L / 2
+
+# Known 3D positions of the tag's four corners
+object_points = np.array([
+    [-h,  h, 0],
+    [ h,  h, 0],
+    [ h, -h, 0],
+    [-h, -h, 0]
+], dtype=np.float32)
+
+# Configure AprilTag-compatible detection
+dictionary = cv2.aruco.getPredefinedDictionary(
+    cv2.aruco.DICT_APRILTAG_36h11
+)
+detector = cv2.aruco.ArucoDetector(dictionary)
+
+cap = cv2.VideoCapture(0)
+
+while True:
+    success, frame = cap.read()
+    if not success:
+        break
+
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    corners, ids, _ = detector.detectMarkers(gray)
+
+    if ids is not None:
+        cv2.aruco.drawDetectedMarkers(
+            frame, corners, ids
+        )
+
+        for points, tag_id in zip(corners, ids.flatten()):
+            found, rvec, tvec = cv2.solvePnP(
+                object_points,
+                points.reshape(4, 2),
+                K, dist,
+                flags=cv2.SOLVEPNP_IPPE_SQUARE
+            )
+
+            if found:
+                cv2.drawFrameAxes(
+                    frame, K, dist,
+                    rvec, tvec, L / 2
+                )
+                print(
+                    f"Tag {tag_id}: "
+                    f"{tvec.ravel().round(3)} meters"
+                )
+
+    cv2.imshow("AprilTag Pose Estimation", frame)
+
+    if cv2.waitKey(1) & 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+```
+
+The program first detects AprilTags and identifies their IDs. It then uses the detected corners and calibrated camera parameters to estimate each marker's translation and rotation relative to the camera.
+
+The resulting pose is visualized using three coordinate axes drawn over the detected tag. The translation vector is also printed in meters, allowing the user to observe how the estimated position changes as the tag moves.
+
+This example uses OpenCV's marker detector rather than the original AprilTag 2 implementation, so its internal detection stages may differ. The geometric principles used for pose estimation remain the same.
 
 # Applications of AprilTags
 
+AprilTags are used in several computer vision applications requiring reliable tracking and localization.
+
+**Robot Localization:** A robot equipped with a camera can identify AprilTags placed at known positions throughout an environment. By estimating its pose relative to these markers, the robot can determine its position within a map. This is useful for autonomous navigation and docking systems [1][4].
+
+**Augmented Reality:** AprilTags provide fixed reference points for placing virtual objects in a real environment. Once the camera estimates the tag's pose, virtual objects can be rendered with a corresponding position and orientation [1].
+
+**Camera Tracking and Calibration:** AprilTags can help determine camera position and orientation relative to known reference points. Multiple markers can also provide additional geometric constraints for tracking or calibration [4].
+
 # Limitations and Challenges
+
+Despite their reliability, AprilTags face several limitations.
+
+**Lighting Conditions:** Poor lighting, shadows, and reflections may reduce contrast between the black-and-white regions, making markers harder to detect.
+
+**Distance and Resolution:** As an AprilTag moves farther from the camera, it occupies fewer pixels. Eventually, the detector may no longer distinguish its binary pattern.
+
+**Occlusion and Motion Blur:** Obstructed corners and blurred boundaries can prevent reliable identification or reduce pose accuracy.
+
+**Calibration and Pose Ambiguity:** Incorrect camera parameters or marker dimensions introduce errors into the estimated pose. Since AprilTags are planar, certain viewing angles can also produce multiple plausible pose estimates, particularly when the marker is viewed nearly straight on [4][6].
+
+These limitations make careful camera calibration and marker placement important for accurate real-world applications.
 
 # Conclusion
 
+AprilTags provide a practical method for connecting two-dimensional image processing with three-dimensional localization. By using adaptive thresholding, quadrilateral detection, perspective transformations, and binary decoding, a computer can identify a marker and locate its corners within an image.
+
+With known marker dimensions and calibrated camera parameters, these corners can then be used to estimate the marker's 6-DOF pose. This combination of reliable identification and geometric pose estimation makes AprilTags valuable tools in robotics, augmented reality, and other computer vision applications.
+
 # References
+
+[1] E. Olson, "AprilTag: A robust and flexible visual fiducial system," in *Proc. IEEE Int. Conf. Robotics and Automation (ICRA)*, 2011, pp. 3400–3407. [Online]. Available: https://april.eecs.umich.edu/papers/details.php?name=olson2011tags
+
+[2] J. Wang and E. Olson, "AprilTag 2: Efficient and robust fiducial detection," in *Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS)*, 2016, pp. 4193–4198. [Online]. Available: https://april.eecs.umich.edu/papers/details.php?name=wang2016iros
+
+[3] M. Krogius, A. Haggenmiller, and E. Olson, "Flexible layouts for fiducial tags," in *Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS)*, 2019, pp. 1898–1903. [Online]. Available: https://april.eecs.umich.edu/papers/details.php?name=krogius2019iros
+
+[4] AprilRobotics, "AprilTag 3," GitHub repository. [Online]. Available: https://github.com/AprilRobotics/apriltag
+
+[5] OpenCV, "Camera Calibration," *OpenCV-Python Tutorials*. [Online]. Available: https://legacy-docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html
+
+[6] OpenCV, "Perspective-n-Point (PnP) pose computation," *OpenCV Documentation*. [Online]. Available: https://legacy-docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html
+
+[7] OpenCV, "cv::aruco::ArucoDetector Class Reference," *OpenCV Documentation*. [Online]. Available: https://legacy-docs.opencv.org/4.x/d2/d1a/classcv_1_1aruco_1_1ArucoDetector.html
