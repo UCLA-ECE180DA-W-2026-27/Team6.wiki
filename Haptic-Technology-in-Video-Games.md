@@ -17,6 +17,7 @@ Eccentric rotating mass (ERM) motors convert electrical energy into mechanical e
 <p align="center">
 <img width="300" height="262" alt="Screenshot 2026-12-11 at 9 27 36 PM" src="https://github.com/user-attachments/assets/09e28de1-0435-4d10-8f17-654c693e9431" />
 </p>
+
 Fig. 1. Simplified cross-sections of an ERM (left), with the off-center mass in red [1]. 
 
 However, the movement tends to be less controlled than other actuator types. The vibration is produced only after the motor must accelerate, and it continues moving while the motor slows down. This creates a slower start-up response than many linear actuators. After the motor is switched off, the mass must decelerate before the vibration ends, so the rumble is not as sharply timed as the electrical signal. In addition, vibration strength and frequency are linked to the motor's rotational speed, so changing the intensity can also change the vibration frequency. ERM motors are therefore useful for general rumble, but they are less suitable for producing precise patterns or sharply timed effects [1].
@@ -53,7 +54,7 @@ Figure 3 shows an MIT VR prototype that illustrates a body-grounded design. Its 
 The three vibration-based actuator types have different strengths and limitations. Table I summarizes their typical response, precision, cost, and examples. Actual performance depends on actuator size, driver, mounting, and control settings.
 
 TABLE I. QUALITATIVE COMPARISON OF VIBRATION ACTUATORS
-![alt](url)
+<img width="632" height="376" alt="Screenshot 2026-12-11 at 9 33 42 PM" src="https://github.com/user-attachments/assets/7f677ac0-c9c4-47ce-bfab-38c38bcb448a" />
 
 ## Controllers and Video Games
 Many older or lower-cost controllers use ERM motors to provide haptic feedback. Sony describes the traditional rumble in the DualShock 4 as using two small motors that spin to create a shaking sensation [6]. This type of feedback is useful for general effects, such as a collision, explosion, or driving over a rough road. However, it is difficult for a conventional ERM motor to reproduce detailed differences in texture or sharply timed pulses because its vibration frequency is tied to motor speed [1], [6]. 
