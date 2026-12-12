@@ -15,6 +15,7 @@ Haptic feedback can be divided into two broad categories. Tactile feedback stimu
 Eccentric rotating mass (ERM) motors convert electrical energy into mechanical energy by spinning an unbalanced mass around an axle. The mass is attached off-center, so as the motor rotates it creates a force that shakes the controller. This system can be created with a simple DC motor and an added mass, meaning it is relatively inexpensive and easy to implement [1]. Figure 1 shows a simplified cross-section of an ERM motor. 
 
 <img width="300" height="262" alt="Screenshot 2026-12-11 at 9 27 36 PM" src="https://github.com/user-attachments/assets/09e28de1-0435-4d10-8f17-654c693e9431" />
+
 Fig. 1. Simplified cross-sections of an ERM (left), with the off-center mass in red [1]. 
 
 However, the movement tends to be less controlled than other actuator types. The vibration is produced only after the motor must accelerate, and it continues moving while the motor slows down. This creates a slower start-up response than many linear actuators. After the motor is switched off, the mass must decelerate before the vibration ends, so the rumble is not as sharply timed as the electrical signal. In addition, vibration strength and frequency are linked to the motor's rotational speed, so changing the intensity can also change the vibration frequency. ERM motors are therefore useful for general rumble, but they are less suitable for producing precise patterns or sharply timed effects [1].
@@ -23,7 +24,10 @@ However, the movement tends to be less controlled than other actuator types. The
 
 Linear resonant actuator (LRA) motors also convert electrical energy into mechanical energy, but they use a voice coil, a spring, and a moving mass rather than a rotating weight. The voice coil is driven by an alternating-current (AC) signal. Its magnetic field interacts with the actuator's magnetic mass, moving the mass back and forth against the spring. When the coil is driven near the spring-mass system's resonant frequency, the entire actuator vibrates along one axis. Figure 2 shows the basic arrangement of a LRA [1], [2]. 
 
+<p align="center">
 <img width="291" height="211" alt="Screenshot 2026-12-11 at 9 28 09 PM" src="https://github.com/user-attachments/assets/3ea32e83-fdbe-4bf7-83b9-a6045db92d4b" />
+</p>
+
 Fig. 2. Simplified cross-sections of an LRA (right). An LRA moves a mass linearly against a spring using a voice coil [1].
 
 Because the mass moves linearly, the vibration is more controlled than the movement of an ERM motor. An LRA can also vary vibration amplitude without changing its resonant frequency, allowing it to produce more specific patterns. Texas Instruments reports a typical response time of about 30 ms for the LRA in its comparison, compared with about 50 ms for the tested ERM motor. However, an LRA works most efficiently near its resonant frequency, so it cannot freely reproduce every vibration frequency. Resonant frequency can also shift with temperature, mounting, or component variation, and the driver must account for this [1]. 
