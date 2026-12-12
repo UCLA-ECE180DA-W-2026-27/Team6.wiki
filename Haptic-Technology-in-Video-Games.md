@@ -17,8 +17,9 @@ Eccentric rotating mass (ERM) motors convert electrical energy into mechanical e
 <p align="center">
 <img width="300" height="262" alt="Screenshot 2026-12-11 at 9 27 36 PM" src="https://github.com/user-attachments/assets/09e28de1-0435-4d10-8f17-654c693e9431" />
 </p>
-
+<p align="center">
 Fig. 1. Simplified cross-sections of an ERM (left), with the off-center mass in red [1]. 
+</p>
 
 However, the movement tends to be less controlled than other actuator types. The vibration is produced only after the motor must accelerate, and it continues moving while the motor slows down. This creates a slower start-up response than many linear actuators. After the motor is switched off, the mass must decelerate before the vibration ends, so the rumble is not as sharply timed as the electrical signal. In addition, vibration strength and frequency are linked to the motor's rotational speed, so changing the intensity can also change the vibration frequency. ERM motors are therefore useful for general rumble, but they are less suitable for producing precise patterns or sharply timed effects [1].
 
@@ -29,8 +30,9 @@ Linear resonant actuator (LRA) motors also convert electrical energy into mechan
 <p align="center">
 <img width="291" height="211" alt="Screenshot 2026-12-11 at 9 28 09 PM" src="https://github.com/user-attachments/assets/3ea32e83-fdbe-4bf7-83b9-a6045db92d4b" />
 </p>
-
+<p align="center">
 Fig. 2. Simplified cross-sections of an LRA (right). An LRA moves a mass linearly against a spring using a voice coil [1].
+</p>
 
 Because the mass moves linearly, the vibration is more controlled than the movement of an ERM motor. An LRA can also vary vibration amplitude without changing its resonant frequency, allowing it to produce more specific patterns. Texas Instruments reports a typical response time of about 30 ms for the LRA in its comparison, compared with about 50 ms for the tested ERM motor. However, an LRA works most efficiently near its resonant frequency, so it cannot freely reproduce every vibration frequency. Resonant frequency can also shift with temperature, mounting, or component variation, and the driver must account for this [1]. 
 
@@ -47,8 +49,9 @@ Grounded devices attach to a stationary base, such as a desk or floor. A force-f
 <p align="center">
 <img width="380" height="276" alt="Screenshot 2026-12-11 at 9 28 57 PM" src="https://github.com/user-attachments/assets/38a1d8d3-4d1d-4093-a4ef-2d0fb9cd3360" />
 </p>
-
+<p align="center">
 Fig. 3. The DLR bimanual haptic device uses two robotic arms to provide haptic feedback to a user’s hands [9]. 
+</p>
 
 Figure 3 shows an MIT VR prototype that illustrates a body-grounded design. Its robotic arm mounts to the user's back and connects to a handheld controller. It simulates a virtual bowstring's tension or the impact of a tennis racket, showing how kinesthetic feedback communicates resistance and impact rather than simply vibrating [9].
 
